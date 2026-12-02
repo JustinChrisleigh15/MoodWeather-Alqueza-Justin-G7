@@ -1,4 +1,5 @@
 """Django settings for Mood Weather."""
+import sys
 import os
 from pathlib import Path
 
@@ -71,6 +72,12 @@ DATABASES = {
         "OPTIONS": {"sslmode": os.getenv("DB_SSLMODE", "prefer")},
     }
 }
+
+# ISS-01 fix: `manage.py test` runs on a fast in-memory SQLite database instead of the
+# remote Supabase server. Set TEST_ON_POSTGRES=True in .env to test on PostgreSQL instead.
+if "test" in sys.argv and os.getenv("TEST_ON_POSTGRES", "False") != "True":
+    DATABASES["default"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}
+
 
 AUTH_USER_MODEL = "accounts.User"
 
