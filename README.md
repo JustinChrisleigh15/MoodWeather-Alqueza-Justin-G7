@@ -53,10 +53,9 @@ Open http://127.0.0.1:8000/. Register to create a Member; the command above crea
 For Supabase use the Session pooler host and `DB_SSLMODE=require` in `.env`.
 
 ## Tests
-```bash
-python manage.py test
-```
-44 tests cover registration, login, role access, profile, mood-entry CRUD, validation, ownership, classification and the admin overview.
+    python manage.py test
+Tests run on an in-memory SQLite database by default (fast). To test on PostgreSQL/Supabase, set `TEST_ON_POSTGRES=True` in `.env`.
+50 tests cover registration, login, role access, profile, mood-entry CRUD, validation, ownership, error pages and data integrity.
 
 ## Branching
 `main` (stable) ← `develop` (integration) ← `feature/mood-entry`, `feature/mood-weather-card`. See `docs/` for the PD2 report.
