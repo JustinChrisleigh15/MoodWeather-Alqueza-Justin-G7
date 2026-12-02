@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
@@ -31,9 +32,14 @@ def entry_create(request):
         if form.is_valid():
             entry = form.save(commit=False)
             entry.user = request.user
-            entry.save()
-            messages.success(request, "Your mood entry was saved.")
-            return redirect("moods:entry_detail", pk=entry.pk)
+            try:
+                with transaction.atomic():
+                    entry.save()
+            except IntegrityError:  # two clicks / two tabs raced past the form check
+                form.add_error("entry_date", "You already have an entry for this date. Edit it instead.")
+            else:
+                messages.success(request, "Your mood entry was saved.")
+                return redirect("moods:entry_detail", pk=entry.pk)
         messages.error(request, "Please correct the errors below.")
     else:
         form = MoodEntryForm(user=request.user)
@@ -56,9 +62,14 @@ def entry_update(request, pk):
     if request.method == "POST":
         form = MoodEntryForm(request.POST, instance=entry, user=request.user)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Your mood entry was updated.")
-            return redirect("moods:entry_detail", pk=entry.pk)
+            try:
+                with transaction.atomic():
+                    form.save()
+            except IntegrityError:
+                form.add_error("entry_date", "You already have an entry for this date. Edit it instead.")
+            else:
+                messages.success(request, "Your mood entry was updated.")
+                return redirect("moods:entry_detail", pk=entry.pk)
         messages.error(request, "Please correct the errors below.")
     else:
         form = MoodEntryForm(instance=entry, user=request.user)
@@ -69,7 +80,8 @@ def entry_update(request, pk):
 def entry_delete(request, pk):
     entry = get_object_or_404(MoodEntry, pk=pk, user=request.user)
     if request.method == "POST":
-        entry.delete()
+        with transaction.atomic():
+            entry.delete()
         messages.success(request, "Your mood entry was deleted.")
         return redirect("moods:entry_list")
     return render(request, "moods/entry_confirm_delete.html", {"entry": entry})
