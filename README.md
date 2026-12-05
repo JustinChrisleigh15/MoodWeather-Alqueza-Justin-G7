@@ -1,6 +1,6 @@
 # Mood Weather
 
-IT317 – G7 | Justin Chrisleigh M. Alqueza
+CSIT327 – G7 | Justin Chrisleigh M. Alqueza
 
 A personal mood-tracking app that shows your day as weather. Built with Django (templates) and PostgreSQL / Supabase.
 
@@ -13,7 +13,7 @@ Free hosting sleeps when idle, so the first load may take about 1 minute.
 | Role | Username | Password |
 |---|---|---|
 | Admin | testadmin | TestAdmin123! |
-| Member | testmember | YOUR_MEMBER_PASSWORD |
+| Member | testmember | Sunshine2026! |
 
 These are test passwords only.
 
