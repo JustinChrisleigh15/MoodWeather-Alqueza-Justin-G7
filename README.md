@@ -4,6 +4,19 @@ IT317 – G7 | Justin Chrisleigh M. Alqueza
 
 A personal mood-tracking app that shows your day as weather. Built with Django (templates) and PostgreSQL / Supabase.
 
+## Deployment
+**Live site:** https://moodweather-alqueza.onrender.com
+
+Free hosting sleeps when idle, so the first load may take about 1 minute.
+
+## Test Accounts
+| Role | Username | Password |
+|---|---|---|
+| Admin | testadmin | TestAdmin123! |
+| Member | testmember | YOUR_MEMBER_PASSWORD |
+
+These are test passwords only.
+
 ## Standard features (Project Development 1)
 Registration, login/logout, role-based dashboards (Member, Admin) and user profile.
 
@@ -37,7 +50,34 @@ The weather is computed on the server every time an entry is saved. Users cannot
 ### Data model
 `User (1) ── (many) MoodEntry`: `user`, `entry_date`, `mood`, `stress`, `energy`, `sleep_quality`, `note`, `weather`, `created_at`, `updated_at`.
 
-## Setup
+## Hardening (Project Development 3)
+- `DEBUG` is off by default and the secret key is read from the environment.
+- Custom 403, 404 and 500 error pages.
+- Password validation, ownership checks and database constraints for data integrity.
+- Automated hardening tests (see Tests).
+
+## Production settings
+- `DEBUG = False` on the deployed site.
+- `SECRET_KEY` and database credentials are environment variables on Render, never in the code.
+- `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` include the deployment domain.
+- Static files are served with WhiteNoise after `collectstatic`.
+- The app runs under gunicorn.
+- Secure session and CSRF cookies over HTTPS.
+- All migrations are applied to the hosted Supabase PostgreSQL database.
+
+## Deployment Steps
+1. Added `gunicorn` and `whitenoise` to `requirements.txt`.
+2. Configured production settings in `settings.py` (see above).
+3. Created a Supabase PostgreSQL project and copied the Session pooler connection details.
+4. Merged `develop` into `main` through a Pull Request.
+5. Created a Render Web Service named `moodweather-alqueza` from the `main` branch (Free instance).
+6. Build command: `pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`
+7. Start command: `gunicorn moodweather.wsgi:application`
+8. Set environment variables on Render: `PYTHON_VERSION`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_SSLMODE=require`.
+9. Created the admin account with `python manage.py createadminuser`, registered a member on the live site, and added sample mood entries.
+10. Tested the live site in an incognito window (login, core feature, custom 404 page).
+
+## Local setup
 ```bash
 git clone <repo-url>
 cd MoodWeather-Alqueza-Justin-G7
@@ -58,7 +98,13 @@ Tests run on an in-memory SQLite database by default (fast). To test on PostgreS
 50 tests cover registration, login, role access, profile, mood-entry CRUD, validation, ownership, error pages and data integrity.
 
 ## Branching
-`main` (stable) ← `develop` (integration) ← `feature/mood-entry`, `feature/mood-weather-card`. See `docs/` for the PD2 report.
+`main` (stable, deployed) ← `develop` (integration) ← work branches:
+`feature/*` (new features), `hardening/*` and `fix/*` (hardening and bug fixes), `docs/*` (reports) and `deploy/*` (deployment work).
+Work branches are merged into `develop` by Pull Request, then `develop` is merged into `main` by Pull Request. See `docs/` for the PD2, PD3 and Final SRS documents.
 
-## Not yet built (later sprints)
+## Known limitations
+- Free hosting sleeps when idle; the first request can take about a minute.
+- Uploaded profile photos are stored on the host's local disk, which is not permanent on the free plan.
+
+## Future work
 Mood history and statistics, monthly pattern analysis, forecast, daily reminders.
